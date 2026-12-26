@@ -122,14 +122,23 @@
     flex-shrink: 0;
   }
 
+  /* İsim kutusu: input tam ortada, Kaydet+↻ sağında absolute */
   .name-row {
-    display: flex; gap: 8px; justify-content: center;
-    max-width: 380px; width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 400px;
+    min-height: 90px;
     flex-shrink: 0;
   }
   .name-row input {
-    flex: 1; min-width: 0;
-    padding: clamp(8px, 1.2vh, 12px) 14px;
+    width: 150px;
+    flex: 0 0 auto;
+    min-width: 0;
+    margin: 0 auto;
+    padding: clamp(8px, 1.2vh, 12px) 12px;
     border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
     background: rgba(255,255,255,0.08); color: #fff;
     font-size: clamp(12px, 1.6vw, 14px);
@@ -137,13 +146,50 @@
   }
   .name-row input::placeholder { color: rgba(255,255,255,0.4); }
   .name-row input:focus { border-color: var(--gold); }
-  .name-row button {
+
+  .name-right {
+    position: absolute;
+    left: 50%;
+    margin-left: 85px;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .name-right #setNameBtn {
     padding: clamp(8px, 1.2vh, 12px) 16px;
     border-radius: 12px; border: none;
     background: linear-gradient(135deg, var(--gold), var(--gold-dark));
     color: #3a2500; font-weight: 700;
     font-size: clamp(12px, 1.6vw, 14px);
     cursor: pointer; white-space: nowrap;
+  }
+
+  .restart-icon-btn {
+    display: none;
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,216,107,0.7);
+    background: rgba(255,216,107,0.18);
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: 700;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    animation: restartPulse 2s ease-in-out infinite;
+    font-family: inherit;
+    padding: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .restart-icon-btn.show { display: flex; }
+  .restart-icon-btn:hover { background: rgba(255,216,107,0.32); }
+  .restart-icon-btn:active { transform: scale(0.92); }
+  @keyframes restartPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,216,107,0.5); }
+    50% { box-shadow: 0 0 0 6px rgba(255,216,107,0); }
   }
 
   .tree-area {
@@ -155,6 +201,8 @@
     flex: 1 1 auto;
     width: 100%;
     gap: clamp(4px, 1vw, 16px);
+    margin-top: 4px;
+    z-index: 1;
   }
 
   .tree-svg {
@@ -225,30 +273,6 @@
     .gift-deco.right-2 { right: calc(50% - clamp(50px, 16vw, 75px)); bottom: 10px; }
   }
 
-  .wish-pop {
-    position: fixed;
-    z-index: 150;
-    pointer-events: none;
-    background: linear-gradient(160deg, #2a5a8a, #123a63);
-    border: 1px solid rgba(255,216,107,0.6);
-    border-radius: 10px;
-    padding: 6px 10px;
-    max-width: 180px;
-    text-align: center;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    animation: wishPop 2.2s ease-out forwards;
-    font-size: 10px;
-    line-height: 1.35;
-  }
-  .wish-pop .w-emoji { font-size: 16px; display: block; margin-bottom: 2px; }
-  .wish-pop .w-text { color: rgba(255,255,255,0.95); font-weight: 600; }
-  @keyframes wishPop {
-    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
-    15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    80% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -24px) scale(0.95); }
-  }
-
   .celebrate {
     position: fixed; inset: 0;
     display: flex; align-items: center; justify-content: center;
@@ -287,6 +311,24 @@
     font-size: clamp(13px, 2vw, 16px);
     color: rgba(255,255,255,0.85);
     line-height: 1.5;
+  }
+
+  .celebrate .inner .wish-emoji {
+    font-size: clamp(40px, 8vw, 64px);
+    display: block;
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+  .celebrate .inner .wish-text {
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 700;
+    color: rgba(255,255,255,0.95);
+    line-height: 1.4;
+  }
+  .celebrate .inner .wish-hint {
+    margin-top: 14px;
+    font-size: clamp(11px, 1.6vw, 13px);
+    color: rgba(255,255,255,0.55);
   }
 
   .confetti {
@@ -364,7 +406,10 @@
   <p id="heroDesc"></p>
   <div class="name-row">
     <input type="text" id="nameInput" maxlength="30" autocomplete="off">
-    <button id="setNameBtn" type="button"></button>
+    <div class="name-right">
+      <button id="setNameBtn" type="button"></button>
+      <button type="button" class="restart-icon-btn" id="restartIconBtn" aria-label="Baştan Başla">↻</button>
+    </div>
   </div>
 
   <div class="tree-area" id="treeArea">
@@ -401,139 +446,224 @@
       <circle cx="30" cy="22" r="3.5" fill="#c0392b"/>
     </svg>
 
-    <svg class="tree-svg" id="treeSvg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg class="tree-svg" id="treeSvg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#2fc46a"/>
+          <stop offset="0%" stop-color="#3ad27a"/>
           <stop offset="55%" stop-color="#1b7a45"/>
-          <stop offset="100%" stop-color="#0d4a28"/>
+          <stop offset="100%" stop-color="#0a3d22"/>
+        </linearGradient>
+        <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2fc46a"/>
+          <stop offset="60%" stop-color="#166b3c"/>
+          <stop offset="100%" stop-color="#08331c"/>
         </linearGradient>
         <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#4a2a12"/>
-          <stop offset="50%" stop-color="#7a4a1e"/>
-          <stop offset="100%" stop-color="#3a1e0a"/>
+          <stop offset="0%" stop-color="#3a1e0a"/>
+          <stop offset="45%" stop-color="#7a4a1e"/>
+          <stop offset="60%" stop-color="#8a5a2a"/>
+          <stop offset="100%" stop-color="#2a1406"/>
         </linearGradient>
         <radialGradient id="starGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#fff8d0"/>
-          <stop offset="60%" stop-color="#ffd86b"/>
+          <stop offset="0%" stop-color="#fffbe0"/>
+          <stop offset="55%" stop-color="#ffd86b"/>
           <stop offset="100%" stop-color="#ffb347"/>
+        </radialGradient>
+        <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffe9a8"/>
+          <stop offset="50%" stop-color="#ffd86b"/>
+          <stop offset="100%" stop-color="#d4a017"/>
+        </linearGradient>
+        <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#cfe6ff" stop-opacity="0.55"/>
+        </linearGradient>
+        <radialGradient id="ballRed" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ff8a8a"/>
+          <stop offset="45%" stop-color="#e03131"/>
+          <stop offset="100%" stop-color="#7a1010"/>
+        </radialGradient>
+        <radialGradient id="ballGold" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fff3b0"/>
+          <stop offset="45%" stop-color="#ffd86b"/>
+          <stop offset="100%" stop-color="#b8860b"/>
+        </radialGradient>
+        <radialGradient id="ballSilver" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="45%" stop-color="#c9d1d9"/>
+          <stop offset="100%" stop-color="#6e7781"/>
+        </radialGradient>
+        <radialGradient id="ballBlue" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#bfe3ff"/>
+          <stop offset="45%" stop-color="#4aa3ff"/>
+          <stop offset="100%" stop-color="#0b3d7a"/>
         </radialGradient>
       </defs>
 
-      <ellipse cx="100" cy="262" rx="78" ry="10" fill="rgba(255,255,255,0.12)"/>
-      <ellipse cx="100" cy="264" rx="58" ry="7" fill="rgba(255,255,255,0.18)"/>
+      <path d="M 8 272 Q 40 260 70 268 Q 100 256 130 268 Q 160 260 192 272 Q 180 282 100 282 Q 20 282 8 272 Z" fill="url(#snowGrad)"/>
+      <path d="M 22 276 Q 60 268 100 274 Q 140 268 178 276" stroke="rgba(255,255,255,0.5)" stroke-width="1.2" fill="none"/>
 
-      <rect x="90" y="228" width="20" height="34" rx="4" fill="url(#trunkGrad)"/>
-      <path d="M95 230 L98 260 M105 230 L102 260" stroke="#2a1406" stroke-width="1.2" opacity="0.5" fill="none"/>
+      <path d="M 88 238 Q 90 262 86 276 L 114 276 Q 110 262 112 238 Z" fill="url(#trunkGrad)"/>
+      <path d="M 94 242 L 92 272 M 104 242 L 106 272 M 98 244 L 97 274" stroke="#2a1406" stroke-width="1" opacity="0.45" fill="none"/>
 
-      <path d="M100 160 Q 68 214 26 228 Q 62 232 100 228 Q 138 232 174 228 Q 132 214 100 160 Z" fill="url(#treeGrad)"/>
-      <path d="M100 132 Q 72 182 40 196 Q 70 200 100 196 Q 130 200 160 196 Q 128 182 100 132 Z" fill="url(#treeGrad)"/>
-      <path d="M100 104 Q 76 148 50 162 Q 76 166 100 162 Q 124 166 150 162 Q 124 148 100 104 Z" fill="url(#treeGrad)"/>
-      <path d="M100 78 Q 80 116 58 130 Q 80 134 100 130 Q 120 134 142 130 Q 120 116 100 78 Z" fill="url(#treeGrad)"/>
-      <path d="M100 54 Q 84 86 66 100 Q 84 104 100 100 Q 116 104 134 100 Q 116 86 100 54 Z" fill="url(#treeGrad)"/>
-      <path d="M100 34 Q 88 58 74 70 Q 88 74 100 70 Q 112 74 126 70 Q 112 58 100 34 Z" fill="url(#treeGrad)"/>
+      <path d="M 100 178 Q 78 210 34 232 L 42 236 L 30 242 L 40 244 Q 68 248 100 244 Q 132 248 160 244 L 170 242 L 158 236 L 166 232 Q 122 210 100 178 Z" fill="url(#treeGrad2)"/>
+      <path d="M 100 152 Q 82 180 48 200 L 56 204 L 46 210 L 56 212 Q 78 216 100 212 Q 122 216 144 212 L 154 210 L 144 204 L 152 200 Q 118 180 100 152 Z" fill="url(#treeGrad2)"/>
+      <path d="M 100 128 Q 84 152 58 170 L 65 174 L 57 179 L 65 181 Q 82 184 100 181 Q 118 184 135 181 L 143 179 L 135 174 L 142 170 Q 116 152 100 128 Z" fill="url(#treeGrad)"/>
+      <path d="M 100 104 Q 86 124 66 138 L 72 142 L 65 146 L 72 148 Q 86 150 100 148 Q 114 150 128 148 L 135 146 L 128 142 L 134 138 Q 114 124 100 104 Z" fill="url(#treeGrad)"/>
+      <path d="M 100 80 Q 88 98 74 110 L 79 114 L 73 117 L 79 119 Q 90 121 100 119 Q 110 121 121 119 L 127 117 L 121 114 L 126 110 Q 112 98 100 80 Z" fill="url(#treeGrad)"/>
+      <path d="M 100 58 Q 90 74 80 84 L 84 88 L 79 91 L 84 92 Q 92 94 100 92 Q 108 94 116 92 L 121 91 L 116 88 L 120 84 Q 110 74 100 58 Z" fill="url(#treeGrad)"/>
+      <path d="M 100 36 Q 93 50 86 60 L 90 63 L 86 65 L 90 66 Q 95 68 100 66 Q 105 68 110 66 L 114 65 L 110 63 L 114 60 Q 107 50 100 36 Z" fill="url(#treeGrad)"/>
 
-      <path d="M30 226 L38 218 L44 226 M170 226 L162 218 L156 226" stroke="#0d4a28" stroke-width="1.4" fill="none" opacity="0.7"/>
-      <path d="M44 194 L50 187 L56 194 M156 194 L150 187 L144 194" stroke="#0d4a28" stroke-width="1.2" fill="none" opacity="0.7"/>
-      <path d="M54 160 L59 154 L64 160 M146 160 L141 154 L136 160" stroke="#0d4a28" stroke-width="1" fill="none" opacity="0.7"/>
+      <g stroke="#0a3d22" stroke-width="1" opacity="0.55" fill="none">
+        <path d="M 40 238 l -3 3 M 52 236 l -3 3 M 64 234 l -3 3 M 78 230 l -3 3 M 92 228 l -3 3
+                 M 108 228 l 3 3 M 122 230 l 3 3 M 136 234 l 3 3 M 148 236 l 3 3 M 160 238 l 3 3"/>
+        <path d="M 54 208 l -3 3 M 66 206 l -3 3 M 78 202 l -3 3 M 92 200 l -3 3
+                 M 108 200 l 3 3 M 122 202 l 3 3 M 134 206 l 3 3 M 146 208 l 3 3"/>
+        <path d="M 64 178 l -2 2 M 76 175 l -2 2 M 88 172 l -2 2
+                 M 112 172 l 2 2 M 124 175 l 2 2 M 136 178 l 2 2"/>
+        <path d="M 72 144 l -2 2 M 84 141 l -2 2 M 116 141 l 2 2 M 128 144 l 2 2"/>
+        <path d="M 80 115 l -1.5 1.5 M 90 111 l -1.5 1.5 M 110 111 l 1.5 1.5 M 120 115 l 1.5 1.5"/>
+      </g>
 
-      <path d="M100 34 Q 88 58 74 70 Q 88 74 100 70 Q 112 74 126 70 Q 112 58 100 34 Z" fill="rgba(255,255,255,0.16)"/>
-      <path d="M100 78 Q 80 116 58 130 Q 80 134 100 130 Q 120 134 142 130 Q 120 116 100 78 Z" fill="rgba(255,255,255,0.08)"/>
+      <path d="M 100 36 Q 93 50 86 60 L 90 63 L 86 65 Q 95 68 100 66 Q 105 68 110 66 L 114 65 L 110 63 L 114 60 Q 107 50 100 36 Z" fill="rgba(255,255,255,0.18)"/>
+      <path d="M 100 58 Q 90 74 80 84 L 84 88 Q 92 94 100 92 Q 108 94 116 92 L 120 84 Q 110 74 100 58 Z" fill="rgba(255,255,255,0.10)"/>
+
+      <path d="M 100 40 Q 60 70 130 90 Q 60 115 140 140 Q 55 170 150 195 Q 50 220 140 240"
+            stroke="url(#ribbonGrad)" stroke-width="2.4" fill="none" opacity="0.85" stroke-linecap="round"/>
+
+      <g pointer-events="none">
+        <circle cx="50" cy="230" r="6" fill="url(#ballRed)"/>
+        <circle cx="150" cy="230" r="6" fill="url(#ballGold)"/>
+        <circle cx="64" cy="196" r="5.5" fill="url(#ballBlue)"/>
+        <circle cx="136" cy="196" r="5.5" fill="url(#ballSilver)"/>
+        <circle cx="78" cy="164" r="5" fill="url(#ballGold)"/>
+        <circle cx="122" cy="164" r="5" fill="url(#ballRed)"/>
+        <circle cx="88" cy="134" r="4.5" fill="url(#ballSilver)"/>
+        <circle cx="112" cy="134" r="4.5" fill="url(#ballBlue)"/>
+        <circle cx="86" cy="102" r="4" fill="url(#ballRed)"/>
+        <circle cx="114" cy="102" r="4" fill="url(#ballGold)"/>
+        <circle cx="100" cy="52" r="3.5" fill="url(#ballSilver)"/>
+
+        <g fill="#ffffff" opacity="0.85">
+          <circle cx="42" cy="244" r="1.6"/>
+          <circle cx="158" cy="244" r="1.6"/>
+          <circle cx="60" cy="216" r="1.5"/>
+          <circle cx="140" cy="216" r="1.5"/>
+          <circle cx="72" cy="188" r="1.5"/>
+          <circle cx="128" cy="188" r="1.5"/>
+          <circle cx="92" cy="158" r="1.4"/>
+          <circle cx="108" cy="158" r="1.4"/>
+          <circle cx="76" cy="126" r="1.4"/>
+          <circle cx="124" cy="126" r="1.4"/>
+          <circle cx="96" cy="98" r="1.4"/>
+          <circle cx="104" cy="98" r="1.4"/>
+          <circle cx="100" cy="74" r="1.4"/>
+        </g>
+
+        <g fill="#6b3f1d" stroke="#3a1e0a" stroke-width="0.6">
+          <ellipse cx="56" cy="242" rx="3" ry="4.2" transform="rotate(-18 56 242)"/>
+          <ellipse cx="144" cy="242" rx="3" ry="4.2" transform="rotate(16 144 242)"/>
+          <ellipse cx="84" cy="178" rx="2.4" ry="3.4" transform="rotate(-10 84 178)"/>
+          <ellipse cx="116" cy="178" rx="2.4" ry="3.4" transform="rotate(10 116 178)"/>
+        </g>
+      </g>
 
       <g id="bulbsLayer">
         <g class="bulb" data-idx="0">
-          <rect x="66" y="197" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="70" cy="205" r="7" fill="#ffd86b"/>
-          <circle class="shine" cx="68.5" cy="203" r="2" fill="#fff8d0"/>
+          <rect x="66" y="213" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="70" cy="221" r="7" fill="#ffd86b"/>
+          <circle class="shine" cx="68.5" cy="219" r="2" fill="#fff8d0"/>
         </g>
-        <circle class="bulb-hit" data-idx="0" cx="70" cy="205" r="16"/>
+        <circle class="bulb-hit" data-idx="0" cx="70" cy="221" r="16"/>
 
         <g class="bulb" data-idx="1">
-          <rect x="96" y="187" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="100" cy="195" r="7" fill="#ff6b6b"/>
-          <circle class="shine" cx="98.5" cy="193" r="2" fill="#fff0f0"/>
+          <rect x="96" y="203" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="100" cy="211" r="7" fill="#ff6b6b"/>
+          <circle class="shine" cx="98.5" cy="209" r="2" fill="#fff0f0"/>
         </g>
-        <circle class="bulb-hit" data-idx="1" cx="100" cy="195" r="16"/>
+        <circle class="bulb-hit" data-idx="1" cx="100" cy="211" r="16"/>
 
         <g class="bulb" data-idx="2">
-          <rect x="126" y="197" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="130" cy="205" r="7" fill="#7cc4ff"/>
-          <circle class="shine" cx="128.5" cy="203" r="2" fill="#eaf6ff"/>
+          <rect x="126" y="213" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="130" cy="221" r="7" fill="#7cc4ff"/>
+          <circle class="shine" cx="128.5" cy="219" r="2" fill="#eaf6ff"/>
         </g>
-        <circle class="bulb-hit" data-idx="2" cx="130" cy="205" r="16"/>
+        <circle class="bulb-hit" data-idx="2" cx="130" cy="221" r="16"/>
 
         <g class="bulb" data-idx="3">
-          <rect x="71" y="162" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="75" cy="170" r="6.5" fill="#ff8fd1"/>
-          <circle class="shine" cx="73.5" cy="168" r="1.8" fill="#fff0fa"/>
+          <rect x="71" y="178" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="75" cy="186" r="6.5" fill="#ff8fd1"/>
+          <circle class="shine" cx="73.5" cy="184" r="1.8" fill="#fff0fa"/>
         </g>
-        <circle class="bulb-hit" data-idx="3" cx="75" cy="170" r="15"/>
+        <circle class="bulb-hit" data-idx="3" cx="75" cy="186" r="15"/>
 
         <g class="bulb" data-idx="4">
-          <rect x="96" y="152" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="100" cy="160" r="6.5" fill="#ffd86b"/>
-          <circle class="shine" cx="98.5" cy="158" r="1.8" fill="#fff8d0"/>
+          <rect x="96" y="168" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="100" cy="176" r="6.5" fill="#ffd86b"/>
+          <circle class="shine" cx="98.5" cy="174" r="1.8" fill="#fff8d0"/>
         </g>
-        <circle class="bulb-hit" data-idx="4" cx="100" cy="160" r="15"/>
+        <circle class="bulb-hit" data-idx="4" cx="100" cy="176" r="15"/>
 
         <g class="bulb" data-idx="5">
-          <rect x="121" y="162" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="125" cy="170" r="6.5" fill="#ff6b6b"/>
-          <circle class="shine" cx="123.5" cy="168" r="1.8" fill="#fff0f0"/>
+          <rect x="121" y="178" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="125" cy="186" r="6.5" fill="#ff6b6b"/>
+          <circle class="shine" cx="123.5" cy="184" r="1.8" fill="#fff0f0"/>
         </g>
-        <circle class="bulb-hit" data-idx="5" cx="125" cy="170" r="15"/>
+        <circle class="bulb-hit" data-idx="5" cx="125" cy="186" r="15"/>
 
         <g class="bulb" data-idx="6">
-          <rect x="78" y="127" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="82" cy="135" r="6" fill="#7cc4ff"/>
-          <circle class="shine" cx="80.5" cy="133" r="1.6" fill="#eaf6ff"/>
+          <rect x="78" y="143" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="82" cy="151" r="6" fill="#7cc4ff"/>
+          <circle class="shine" cx="80.5" cy="149" r="1.6" fill="#eaf6ff"/>
         </g>
-        <circle class="bulb-hit" data-idx="6" cx="82" cy="135" r="14"/>
+        <circle class="bulb-hit" data-idx="6" cx="82" cy="151" r="14"/>
 
         <g class="bulb" data-idx="7">
-          <rect x="114" y="127" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="118" cy="135" r="6" fill="#ff8fd1"/>
-          <circle class="shine" cx="116.5" cy="133" r="1.6" fill="#fff0fa"/>
+          <rect x="114" y="143" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="118" cy="151" r="6" fill="#ff8fd1"/>
+          <circle class="shine" cx="116.5" cy="149" r="1.6" fill="#fff0fa"/>
         </g>
-        <circle class="bulb-hit" data-idx="7" cx="118" cy="135" r="14"/>
+        <circle class="bulb-hit" data-idx="7" cx="118" cy="151" r="14"/>
 
         <g class="bulb" data-idx="8">
-          <rect x="84" y="97" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="88" cy="105" r="5.5" fill="#ffd86b"/>
-          <circle class="shine" cx="86.5" cy="103" r="1.5" fill="#fff8d0"/>
+          <rect x="84" y="113" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="88" cy="121" r="5.5" fill="#ffd86b"/>
+          <circle class="shine" cx="86.5" cy="119" r="1.5" fill="#fff8d0"/>
         </g>
-        <circle class="bulb-hit" data-idx="8" cx="88" cy="105" r="13"/>
+        <circle class="bulb-hit" data-idx="8" cx="88" cy="121" r="13"/>
 
         <g class="bulb" data-idx="9">
-          <rect x="108" y="97" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="112" cy="105" r="5.5" fill="#ff6b6b"/>
-          <circle class="shine" cx="110.5" cy="103" r="1.5" fill="#fff0f0"/>
+          <rect x="108" y="113" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="112" cy="121" r="5.5" fill="#ff6b6b"/>
+          <circle class="shine" cx="110.5" cy="119" r="1.5" fill="#fff0f0"/>
         </g>
-        <circle class="bulb-hit" data-idx="9" cx="112" cy="105" r="13"/>
+        <circle class="bulb-hit" data-idx="9" cx="112" cy="121" r="13"/>
 
         <g class="bulb" data-idx="10">
-          <rect x="88" y="67" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="92" cy="75" r="5" fill="#7cc4ff"/>
-          <circle class="shine" cx="90.5" cy="73" r="1.4" fill="#eaf6ff"/>
+          <rect x="88" y="83" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="92" cy="91" r="5" fill="#7cc4ff"/>
+          <circle class="shine" cx="90.5" cy="89" r="1.4" fill="#eaf6ff"/>
         </g>
-        <circle class="bulb-hit" data-idx="10" cx="92" cy="75" r="12"/>
+        <circle class="bulb-hit" data-idx="10" cx="92" cy="91" r="12"/>
 
         <g class="bulb" data-idx="11">
-          <rect x="104" y="67" width="8" height="4" rx="1" fill="#2a2a2a"/>
-          <circle class="glass" cx="108" cy="75" r="5" fill="#ff8fd1"/>
-          <circle class="shine" cx="106.5" cy="73" r="1.4" fill="#fff0fa"/>
+          <rect x="104" y="83" width="8" height="4" rx="1" fill="#2a2a2a"/>
+          <circle class="glass" cx="108" cy="91" r="5" fill="#ff8fd1"/>
+          <circle class="shine" cx="106.5" cy="89" r="1.4" fill="#fff0fa"/>
         </g>
-        <circle class="bulb-hit" data-idx="11" cx="108" cy="75" r="12"/>
+        <circle class="bulb-hit" data-idx="11" cx="108" cy="91" r="12"/>
       </g>
 
       <g class="tree-star">
-        <g opacity="0.35">
-          <line x1="100" y1="2" x2="100" y2="14" stroke="#ffd86b" stroke-width="2"/>
-          <line x1="88" y1="10" x2="96" y2="18" stroke="#ffd86b" stroke-width="1.5"/>
-          <line x1="112" y1="10" x2="104" y2="18" stroke="#ffd86b" stroke-width="1.5"/>
+        <g opacity="0.45">
+          <line x1="100" y1="-6" x2="100" y2="10" stroke="#ffd86b" stroke-width="2.2"/>
+          <line x1="84" y1="4" x2="94" y2="14" stroke="#ffd86b" stroke-width="1.6"/>
+          <line x1="116" y1="4" x2="106" y2="14" stroke="#ffd86b" stroke-width="1.6"/>
+          <line x1="80" y1="20" x2="92" y2="22" stroke="#ffd86b" stroke-width="1.2"/>
+          <line x1="120" y1="20" x2="108" y2="22" stroke="#ffd86b" stroke-width="1.2"/>
         </g>
-        <polygon points="100,4 105,16 119,16 108,24 112,38 100,30 88,38 92,24 81,16 95,16" fill="url(#starGrad)"/>
-        <polygon points="100,9 103,18 113,18 105,24 108,32 100,27 92,32 95,24 87,18 97,18" fill="#fff8d0"/>
+        <polygon points="100,2 105,14 119,14 108,22 112,36 100,28 88,36 92,22 81,14 95,14" fill="url(#starGrad)"/>
+        <polygon points="100,7 103,16 113,16 105,22 108,30 100,25 92,30 95,22 87,16 97,16" fill="#fffbe0"/>
       </g>
     </svg>
   </div>
@@ -633,11 +763,13 @@
       hello:"Merhaba, {n}", tapHint:"Şimdi ağaçtaki sönük süslere tıkla, ışıklarını yak.",
       congrats:"Tebrikler, {n}", congratsNo:"Tebrikler",
       allOpened:"Tüm ışıkları yaktın. Mutlu Yıllar! 🎄",
+      wishHint:"Devam etmek için tıkla",
+      restart:"Baştan Başla",
       wishes:[
-        ["🌟","Yeni yılın ışıl ışıl geçsin!","Bir dilek tut"],
-        ["💙","Sevdiklerinle nice mutlu yıllara","Kalpten dile"],
-        ["🍀","Şansın hep yanında olsun","Bol şans"],
-        ["🎉","Kutlamalar hiç bitmesin","Coşku dolu"]
+        ["🌟","Yeni yılın ışıl ışıl geçsin!"],
+        ["💙","Sevdiklerinle nice mutlu yıllara"],
+        ["🍀","Şansın hep yanında olsun"],
+        ["🎉","Kutlamalar hiç bitmesin"]
       ]},
     { code:"US", html:"en", name:"English",
       title:"New Year Surprise 🎄",
@@ -647,11 +779,13 @@
       hello:"Hello, {n}", tapHint:"Now click the dim bulbs on the tree to light them up.",
       congrats:"Congratulations, {n}", congratsNo:"Congratulations",
       allOpened:"You lit all the lights. Happy New Year! 🎄",
+      wishHint:"Tap to continue",
+      restart:"Play Again",
       wishes:[
-        ["🌟","May your new year shine bright!","Make a wish"],
-        ["💙","Many happy years with your loved ones","From the heart"],
-        ["🍀","May luck always be with you","Good luck"],
-        ["🎉","May the celebrations never end","Full of joy"]
+        ["🌟","May your new year shine bright!"],
+        ["💙","Many happy years with your loved ones"],
+        ["🍀","May luck always be with you"],
+        ["🎉","May the celebrations never end"]
       ]},
     { code:"ES", html:"es", name:"Español",
       title:"Sorpresa de Navidad 🎄",
@@ -661,11 +795,13 @@
       hello:"¡Hola, {n}", tapHint:"Ahora haz clic en las bombillas apagadas del árbol para encenderlas.",
       congrats:"¡Felicidades, {n}", congratsNo:"¡Felicidades",
       allOpened:"Has encendido todas las luces. ¡Feliz Año Nuevo! 🎄",
+      wishHint:"Toca para continuar",
+      restart:"Jugar de Nuevo",
       wishes:[
-        ["🌟","¡Que tu año nuevo brille!","Pide un deseo"],
-        ["💙","Muchos años felices con los tuyos","De corazón"],
-        ["🍀","Que la suerte te acompañe","Buena suerte"],
-        ["🎉","Que las fiestas no terminen","Lleno de alegría"]
+        ["🌟","¡Que tu año nuevo brille!"],
+        ["💙","Muchos años felices con los tuyos"],
+        ["🍀","Que la suerte te acompañe"],
+        ["🎉","Que las fiestas no terminen"]
       ]},
     { code:"FR", html:"fr", name:"Français",
       title:"Surprise du Nouvel An 🎄",
@@ -675,11 +811,13 @@
       hello:"Bonjour, {n}", tapHint:"Maintenant clique sur les ampoules éteintes du sapin pour les allumer.",
       congrats:"Félicitations, {n}", congratsNo:"Félicitations",
       allOpened:"Tu as allumé toutes les lumières. Bonne année ! 🎄",
+      wishHint:"Touche pour continuer",
+      restart:"Rejouer",
       wishes:[
-        ["🌟","Que ta nouvelle année brille !","Fais un vœu"],
-        ["💙","De belles années avec tes proches","Du fond du cœur"],
-        ["🍀","Que la chance t'accompagne","Bonne chance"],
-        ["🎉","Que les fêtes ne s'arrêtent jamais","Plein de joie"]
+        ["🌟","Que ta nouvelle année brille !"],
+        ["💙","De belles années avec tes proches"],
+        ["🍀","Que la chance t'accompagne"],
+        ["🎉","Que les fêtes ne s'arrêtent jamais"]
       ]},
     { code:"DE", html:"de", name:"Deutsch",
       title:"Weihnachtsüberraschung 🎄",
@@ -689,11 +827,13 @@
       hello:"Hallo, {n}", tapHint:"Klicke jetzt auf die dunklen Glühbirnen am Baum, um sie anzumachen.",
       congrats:"Glückwunsch, {n}", congratsNo:"Glückwunsch",
       allOpened:"Du hast alle Lichter angemacht. Frohes neues Jahr! 🎄",
+      wishHint:"Zum Fortfahren tippen",
+      restart:"Nochmal spielen",
       wishes:[
-        ["🌟","Möge dein neues Jahr strahlen!","Wünsch dir was"],
-        ["💙","Viele glückliche Jahre mit deinen Lieben","Von Herzen"],
-        ["🍀","Möge das Glück immer bei dir sein","Viel Glück"],
-        ["🎉","Mögen die Feste nie enden","Voller Freude"]
+        ["🌟","Möge dein neues Jahr strahlen!"],
+        ["💙","Viele glückliche Jahre mit deinen Lieben"],
+        ["🍀","Möge das Glück immer bei dir sein"],
+        ["🎉","Mögen die Feste nie enden"]
       ]},
     { code:"IT", html:"it", name:"Italiano",
       title:"Sorpresa di Capodanno 🎄",
@@ -703,11 +843,13 @@
       hello:"Ciao, {n}", tapHint:"Ora clicca sulle lampadine spente dell'albero per accenderle.",
       congrats:"Congratulazioni, {n}", congratsNo:"Congratulazioni",
       allOpened:"Hai acceso tutte le luci. Buon anno! 🎄",
+      wishHint:"Tocca per continuare",
+      restart:"Gioca Ancora",
       wishes:[
-        ["🌟","Che il tuo anno nuovo brilli!","Esprimi un desiderio"],
-        ["💙","Tanti anni felici con i tuoi cari","Di cuore"],
-        ["🍀","Che la fortuna ti accompagni","Buona fortuna"],
-        ["🎉","Che le feste non finiscano mai","Pieno di gioia"]
+        ["🌟","Che il tuo anno nuovo brilli!"],
+        ["💙","Tanti anni felici con i tuoi cari"],
+        ["🍀","Che la fortuna ti accompagni"],
+        ["🎉","Che le feste non finiscano mai"]
       ]},
     { code:"BR", html:"pt-BR", name:"Português",
       title:"Surpresa de Natal 🎄",
@@ -717,11 +859,13 @@
       hello:"Olá, {n}", tapHint:"Agora clique nas lâmpadas apagadas da árvore para acendê-las.",
       congrats:"Parabéns, {n}", congratsNo:"Parabéns",
       allOpened:"Você acendeu todas as luzes. Feliz Ano Novo! 🎄",
+      wishHint:"Toque para continuar",
+      restart:"Jogar de Novo",
       wishes:[
-        ["🌟","Que seu ano novo brilhe!","Faça um pedido"],
-        ["💙","Muitos anos felizes com quem você ama","Do fundo do coração"],
-        ["🍀","Que a sorte esteja sempre com você","Boa sorte"],
-        ["🎉","Que as festas nunca acabem","Cheio de alegria"]
+        ["🌟","Que seu ano novo brilhe!"],
+        ["💙","Muitos anos felizes com quem você ama"],
+        ["🍀","Que a sorte esteja sempre com você"],
+        ["🎉","Que as festas nunca acabem"]
       ]},
     { code:"AR", html:"ar", name:"العربية",
       title:"مفاجأة عيد الميلاد 🎄",
@@ -731,11 +875,13 @@
       hello:"مرحبًا، {n}", tapHint:"الآن اضغط على المصابيح الخافتة على الشجرة لإضاءتها.",
       congrats:"تهانينا، {n}", congratsNo:"تهانينا",
       allOpened:"لقد أضأت كل الأضواء. سنة جديدة سعيدة! 🎄",
+      wishHint:"اضغط للمتابعة",
+      restart:"العب مرة أخرى",
       wishes:[
-        ["🌟","ليكن عامك الجديد مشرقًا!","تمنَّ أمنية"],
-        ["💙","سنوات سعيدة مع أحبائك","من القلب"],
-        ["🍀","ليكن الحظ دائمًا معك","حظ سعيد"],
-        ["🎉","لتستمر الاحتفالات","مليء بالفرح"]
+        ["🌟","ليكن عامك الجديد مشرقًا!"],
+        ["💙","سنوات سعيدة مع أحبائك"],
+        ["🍀","ليكن الحظ دائمًا معك"],
+        ["🎉","لتستمر الاحتفالات"]
       ]},
     { code:"RU", html:"ru", name:"Русский",
       title:"Новогодний сюрприз 🎄",
@@ -745,11 +891,13 @@
       hello:"Привет, {n}", tapHint:"Теперь нажми на потухшие лампочки на ёлке, чтобы зажечь их.",
       congrats:"Поздравляем, {n}", congratsNo:"Поздравляем",
       allOpened:"Ты зажёг все огни. С Новым годом! 🎄",
+      wishHint:"Нажми, чтобы продолжить",
+      restart:"Играть снова",
       wishes:[
-        ["🌟","Пусть новый год сияет!","Загадай желание"],
-        ["💙","Много счастливых лет с близкими","От всего сердца"],
-        ["🍀","Пусть удача всегда будет с тобой","Удачи"],
-        ["🎉","Пусть праздники не заканчиваются","Полно радости"]
+        ["🌟","Пусть новый год сияет!"],
+        ["💙","Много счастливых лет с близкими"],
+        ["🍀","Пусть удача всегда будет с тобой"],
+        ["🎉","Пусть праздники не заканчиваются"]
       ]},
     { code:"CN", html:"zh-CN", name:"中文",
       title:"圣诞惊喜 🎄",
@@ -759,11 +907,13 @@
       hello:"你好，{n}", tapHint:"现在点击树上暗淡的灯泡，把它们点亮。",
       congrats:"恭喜，{n}", congratsNo:"恭喜",
       allOpened:"你点亮了所有灯光。新年快乐！🎄",
+      wishHint:"点击继续",
+      restart:"再玩一次",
       wishes:[
-        ["🌟","愿你的新年闪闪发光！","许个愿吧"],
-        ["💙","与所爱之人共度美好岁月","发自内心"],
-        ["🍀","愿好运常伴你左右","祝你好运"],
-        ["🎉","愿庆祝永不停止","充满欢乐"]
+        ["🌟","愿你的新年闪闪发光！"],
+        ["💙","与所爱之人共度美好岁月"],
+        ["🍀","愿好运常伴你左右"],
+        ["🎉","愿庆祝永不停止"]
       ]}
   ];
 
@@ -816,13 +966,16 @@
     langMenu: document.getElementById("langMenu"),
     soundBtn: document.getElementById("soundBtn"),
     soundOnIcon: document.getElementById("soundOnIcon"),
-    soundOffIcon: document.getElementById("soundOffIcon")
+    soundOffIcon: document.getElementById("soundOffIcon"),
+    restartIconBtn: document.getElementById("restartIconBtn")
   };
 
   let userName = "";
   let litCount = 0;
   let bulbs = [];
   let bulbHits = [];
+  let celebrateTimer = null;
+  let gameFinished = false;
 
   function collectBulbs() {
     bulbs = Array.from(el.treeSvg.querySelectorAll(".bulb"));
@@ -831,19 +984,11 @@
 
   function resetGame() {
     litCount = 0;
+    gameFinished = false;
     collectBulbs();
     bulbs.forEach(b => b.classList.remove("lit"));
     bulbHits.forEach(h => { h.style.pointerEvents = "auto"; });
-  }
-
-  function showWishPopup(wish, x, y) {
-    const pop = document.createElement("div");
-    pop.className = "wish-pop";
-    pop.style.left = x + "px";
-    pop.style.top = y + "px";
-    pop.innerHTML = '<span class="w-emoji">' + wish[0] + '</span><span class="w-text">' + wish[1] + '</span>';
-    document.body.appendChild(pop);
-    setTimeout(() => pop.remove(), 2300);
+    el.restartIconBtn.classList.remove("show");
   }
 
   function spawnConfetti() {
@@ -862,21 +1007,37 @@
     }
   }
 
-  function showCongrats() {
+  function closeCelebrate() {
+    el.celebrate.classList.remove("show");
+    clearTimeout(celebrateTimer);
+    celebrateTimer = null;
+  }
+
+  function showWish(wish) {
+    el.celebrateBig.innerHTML = '<span class="wish-emoji">' + wish[0] + '</span><span class="wish-text">' + wish[1] + '</span>';
+    el.celebrateSmall.innerHTML = '<span class="wish-hint">' + lang.wishHint + '</span>';
+    el.celebrate.classList.add("show");
+    clearTimeout(celebrateTimer);
+    celebrateTimer = setTimeout(closeCelebrate, 5500);
+  }
+
+  function showCongrats(wish) {
     el.celebrateBig.textContent = userName
       ? lang.congrats.replace("{n}", userName)
       : lang.congratsNo;
-    el.celebrateSmall.textContent = lang.allOpened;
+    let html = lang.allOpened;
+    if (wish) {
+      html += '<br><span style="font-size:1.15em;font-weight:700;display:inline-block;margin-top:6px">' + wish[0] + ' ' + wish[1] + '</span>';
+    }
+    html += '<br><span class="wish-hint">' + lang.wishHint + '</span>';
+    el.celebrateSmall.innerHTML = html;
     el.celebrate.classList.add("show");
     spawnConfetti();
-    clearTimeout(showCongrats._t);
-    showCongrats._t = setTimeout(() => el.celebrate.classList.remove("show"), 4500);
+    clearTimeout(celebrateTimer);
+    celebrateTimer = setTimeout(closeCelebrate, 9000);
   }
 
-  el.celebrateInner.addEventListener("click", () => {
-    el.celebrate.classList.remove("show");
-    clearTimeout(showCongrats._t);
-  });
+  el.celebrateInner.addEventListener("click", closeCelebrate);
 
   function applyLang() {
     document.documentElement.lang = lang.html;
@@ -888,6 +1049,7 @@
     el.heroDesc.textContent = lang.heroDesc;
     el.nameInput.placeholder = lang.placeholder;
     el.setNameBtn.textContent = lang.save;
+    el.restartIconBtn.setAttribute("aria-label", lang.restart);
 
     el.langBtn.innerHTML = flagHtml(lang.code) + '<span>' + lang.code + '</span>';
     el.langMenu.querySelectorAll(".lang-item").forEach(b =>
@@ -904,14 +1066,16 @@
     if (hitEl) hitEl.style.pointerEvents = "none";
     litCount++;
 
-    if (litCount % 3 === 0) {
-      const rect = b.getBoundingClientRect();
-      const wish = lang.wishes[(litCount / 3 - 1) % lang.wishes.length];
-      showWishPopup(wish, rect.left + rect.width / 2, rect.top - 8);
+    if (litCount === 3 || litCount === 6 || litCount === 9) {
+      const wish = lang.wishes[litCount / 3 - 1];
+      showWish(wish);
     }
 
     if (litCount >= bulbs.length) {
-      setTimeout(showCongrats, 700);
+      gameFinished = true;
+      const lastWish = lang.wishes[3];
+      setTimeout(() => showCongrats(lastWish), 700);
+      el.restartIconBtn.classList.add("show");
     }
   }
 
@@ -930,6 +1094,29 @@
       });
     });
   }
+
+  const starEl = el.treeSvg.querySelector(".tree-star");
+  if (starEl) {
+    starEl.style.cursor = "pointer";
+    starEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeCelebrate();
+      resetGame();
+      bindBulbs();
+    });
+  }
+
+  function handleRestart(e) {
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+    closeCelebrate();
+    resetGame();
+    bindBulbs();
+  }
+  el.restartIconBtn.addEventListener("pointerdown", handleRestart);
+  el.restartIconBtn.addEventListener("click", handleRestart);
 
   LANGS.forEach(l => {
     const b = document.createElement("div");
@@ -970,10 +1157,10 @@
     userName = el.nameInput.value.trim();
     if (userName) {
       el.celebrateBig.textContent = lang.hello.replace("{n}", userName);
-      el.celebrateSmall.textContent = lang.tapHint;
+      el.celebrateSmall.innerHTML = lang.tapHint + '<br><span class="wish-hint">' + lang.wishHint + '</span>';
       el.celebrate.classList.add("show");
-      clearTimeout(showCongrats._t);
-      showCongrats._t = setTimeout(() => el.celebrate.classList.remove("show"), 1800);
+      clearTimeout(celebrateTimer);
+      celebrateTimer = setTimeout(closeCelebrate, 7000);
     }
     startMusic();
   });
@@ -1020,20 +1207,6 @@
   applyLang();
   bindBulbs();
 })();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  const hadController = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (hadController && !reloaded) { reloaded = true; location.reload(); }
-  });
-  addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
-      .then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); }))
-      .catch(() => {});
-  });
-}
 </script>
 </body>
 </html>
