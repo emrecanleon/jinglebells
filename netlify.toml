@@ -1,0 +1,4 @@
+# Header ayarları _headers dosyasındadır.
+[build]
+  publish = "."
+  command = ""
